@@ -1,7 +1,7 @@
 # Cloudflare Workers + D1: действующий бесплатный демо-хостинг
 
-**Worker:** https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/health
-**Telegram:** https://t.me/atelier_customwear_2611_bot
+**Worker:** https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/health
+**Mini App Demo:** https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/app
 
 ## Состояние — 1 ноября 2026
 
@@ -28,7 +28,7 @@ Telegram webhook установлен через официальный Bot API 
 
 - Worker `src/index.js` принимает POST `/webhook` с проверкой
   `X-Telegram-Bot-Api-Secret-Token` и ведёт историю `update_id` в D1.
-- Cloudflare D1: `atelier-customwear-demo-2026`, схема `schema.sql`.
+- Cloudflare D1: `atelier-portfolio-demo`, схема `schema.sql`.
 - `seed.sql` добавляет 3 категории, 3 вымышленных изделия, 4 варианта.
 - Демонстрационный режим `DEMO_MODE=1`: только администратор может создать
   тестовый заказ. Посторонним клиентам реальные продажи недоступны.
@@ -61,7 +61,7 @@ Telegram webhook установлен через официальный Bot API 
 
 ```powershell
 npx wrangler@4.156.0 whoami
-npx wrangler@4.156.0 d1 execute atelier-customwear-demo-2026 --remote --file=./schema.sql
+npx wrangler@4.156.0 d1 execute atelier-portfolio-demo --remote --file=./schema.sql
 npx wrangler@4.156.0 deploy
 ```
 
@@ -191,4 +191,4 @@ Cloudflare хранит историю изменений для восстан�
 
 ## Режим магазина
 
-Продажи включены в `wrangler.jsonc`: `DEMO_MODE=0`, `STORE_READY=1`. Reliability gate не даст случайно вернуть демо-режим изменением кода.
+Публичный стенд портфолио зафиксирован в `wrangler.jsonc` в безопасном демонстрационном режиме: `DEMO_MODE=1`, `STORE_READY=0`, `SALES_LOCKED=1`. Reliability gate не даст случайно включить боевые продажи изменением кода в публичном репозитории.

@@ -1,9 +1,8 @@
 {
-  "name": "atelier-customwear-demo-2026",
+  "name": "atelier-portfolio-demo",
   "main": "src/index.js",
   "compatibility_date": "2026-10-15",
   "workers_dev": true,
-  "triggers": {"crons": ["*/5 * * * *"]},
   "assets": {"directory":"./public","binding":"ASSETS","run_worker_first":true},
   "observability": {
     "enabled": false
@@ -11,14 +10,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "atelier-customwear-demo-2026",
-      "database_id": "4b33cc62-6428-4ea6-bfc6-dfc26bca7af1"
+      "database_name": "atelier-portfolio-demo",
+      "database_id": "8ac376ea-0ab7-411d-9b73-1686195612cd"
     }
   ],
   "vars": {
-    "DEMO_MODE": "0",
-    "STORE_READY": "1",
+    "DEMO_MODE": "1",
+    "STORE_READY": "0",
     "SALES_LOCKED": "1",
-    "MANAGER_USERNAME": "onlyrazor"
+    "MANAGER_USERNAME": ""
   }
 }

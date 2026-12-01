@@ -9,7 +9,7 @@ const url=new URL(target);
 if(url.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(url.hostname)) throw Error('Visual QA requires a local HTTP fixture, not a deployed store');
 const dir=resolve('out','visual-qa');mkdirSync(dir,{recursive:true});
 const profile=mkdtempSync(join(tmpdir(),'atelier-visual-'));
-const flags=['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions','--disable-gpu','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
+const flags=['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions','--disable-gpu','--disable-dev-shm-usage','--host-resolver-rules=MAP telegram.org 127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
 if(process.platform!=='win32'&&process.getuid?.()===0) flags.push('--no-sandbox');
 const child=spawn(chrome,flags,{stdio:'ignore',windowsHide:true});
 let ws,seq=1;const inflight=new Map();let exceptions=[];
@@ -49,7 +49,7 @@ try{
   const filtered=await evaluate('(()=>{const b=document.querySelector("[data-cat=\'2\']");if(!b)return null;b.click();return {count:document.querySelectorAll(".product-card").length,title:document.querySelector(".product-card .product-meta b")?.textContent};})()');
   const brokenPhoto=await evaluate('(()=>{const box=document.querySelector(".product-photo");if(!box)return false;const img=document.createElement("img");img.className="product-image";img.alt="Synthetic";img.dataset.photo="";box.replaceChildren(img);img.dispatchEvent(new Event("error"));return !box.querySelector("img")&&box.textContent.includes("Фото недоступно");})()');
   const link=await evaluate('(()=>{window.__qaLink=null;window.open=(url)=>{window.__qaLink=url;return null;};if(window.Telegram?.WebApp){try{window.Telegram.WebApp.openTelegramLink=(url)=>{window.__qaLink=url;};}catch{}}document.querySelector("[data-open]")?.click();document.querySelector("[data-add]")?.click();return window.__qaLink;})()');
-  const ok=state?.viewport===width&&state?.scrollWidth<=width+1&&state?.products===3&&state?.bottomNavVisible&&state?.firstCardRight<=width+1&&state?.buttonHeights.length>=10&&state?.buttonHeights.every(h=>h>=44)&&filtered?.count===1&&filtered?.title==='Футболка с принтом'&&nav?.hidden===true&&nav?.restored===true&&keyboard?.hidden===true&&keyboard?.restored===true&&brokenPhoto===true&&link==='https://t.me/atelier_customwear_2611_bot'&&exceptions.length===0;
+  const ok=state?.viewport===width&&state?.scrollWidth<=width+1&&state?.products===3&&state?.bottomNavVisible&&state?.firstCardRight<=width+1&&state?.buttonHeights.length>=10&&state?.buttonHeights.every(h=>h>=44)&&filtered?.count===1&&filtered?.title==='Футболка с принтом'&&nav?.hidden===true&&nav?.restored===true&&keyboard?.hidden===true&&keyboard?.restored===true&&brokenPhoto===true&&link==='https://github.com/Ai-b0ss/atelier-telegram-shop'&&exceptions.length===0;
   report.push({width,ok,state,filtered,link,nav,keyboard,brokenPhoto,exceptions});
   console.log(JSON.stringify({width,ok,scrollWidth:state?.scrollWidth,products:state?.products,filtered:filtered?.count,link,nav,keyboard,brokenPhoto,firstCardRight:state?.firstCardRight,viewport:state?.viewport,minButton:Math.min(...(state?.buttonHeights??[])),exceptions}));
  }

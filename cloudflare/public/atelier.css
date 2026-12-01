@@ -197,8 +197,8 @@ dialog.sheet.closing::backdrop{opacity:0;transition:opacity .22s}
 .sheet-body .primary{width:100%}
 
 /* Bottom navigation */
-.bottom-nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(430px,calc(100% - 24px));margin:0;padding:5px;border-radius:999px;border:1px solid #ffffff1f;background:#141412f2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px #14141240}
-.bottom-nav button{flex:1;min-height:52px;display:grid;gap:2px;place-items:center;border-radius:999px;font-size:11px;font-weight:500;color:#b6b2a8;padding:6px;transition:background .25s,color .25s}
+.bottom-nav{position:fixed;left:0;right:0;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)));transform:translateZ(0);will-change:transform;z-index:30;width:min(430px,calc(100% - 20px));max-width:calc(100% - 20px);margin:0 auto;padding:4px;gap:2px;overflow:hidden;border-radius:999px;border:1px solid #ffffff1f;background:#141412f2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px #14141240}
+.bottom-nav button{flex:1 1 0;min-width:0;min-height:52px;display:grid;gap:2px;place-items:center;border-radius:999px;font-size:clamp(9.5px,2.7vw,11px);line-height:1.15;font-weight:500;color:#b6b2a8;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .25s,color .25s}
 .bottom-nav button.selected{background:var(--paper);color:var(--ink)}
 .nav-icon{display:inline-grid;place-items:center;width:22px;height:22px}
 .nav-icon svg{width:20px;height:20px;display:block}
@@ -266,3 +266,13 @@ footer{font-size:12px;font-weight:400;margin-top:36px;flex-wrap:wrap;border-colo
   dialog.sheet{inset:0;margin:auto;height:fit-content;border-radius:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.product-image{opacity:1}}
+/* Mobile containment fixes: prevent reviews grid/select/text horizontal drift and lock bottom-nav safe-area */
+body{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)))}
+#view-reviews{overflow:hidden;width:100%;max-width:100%;box-sizing:border-box}
+#reviews-page{width:100%;max-width:600px;min-width:0;box-sizing:border-box}
+#reviews-page .review,#reviews-page .review-form{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+.review-top{flex-wrap:wrap;min-width:0}
+.review-top b,.review p,.review small,.review-product{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.review-form,.review-pick{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.review-pick select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
+.review-form .primary{width:100%;max-width:100%}

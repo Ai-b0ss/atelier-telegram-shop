@@ -1,5 +1,5 @@
 import json,subprocess
-root="https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev"
+root="https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev"
 p=subprocess.run(["curl.exe","--fail","--silent","--show-error","--max-time","20",root+"/health"],capture_output=True,text=True,timeout=25)
 assert p.returncode==0,"HTTP_GET_FAILED"
 o=json.loads(p.stdout)

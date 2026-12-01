@@ -10,6 +10,7 @@ const nextStatuses = {
   shipped:["completed","canceled"],completed:[],canceled:[]
 };
 const ru={new:"Новый",confirmed:"Подтверждён",in_production:"В работе",ready:"Готов",shipped:"Отправлен",completed:"Завершён",canceled:"Отменён"};
+const kindRu={catalog:"каталог",custom:"пошив"};
 const rub=n=>(Number(n||0)/100).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₽";
 const adminIds=env=>new Set(String(env.ADMIN_IDS||"").split(",").map(s=>Number(s.trim())).filter(Number.isSafeInteger));
 const demo=demoMode;
@@ -24,13 +25,13 @@ const money=v=>{
   const [a,b=""]=s.split("."); return Number(a)*100+Number((b+"00").slice(0,2));
 };
 const textLimit=(s,n)=>String(s||"").trim().slice(0,n);
-const SHOP="https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev";
+const SHOP="https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev";
 const PICKUP_ASK="Когда удобно забрать вещь у метро Беляево? Напишите дату и время, например: 18 ноября, 15:00.";
 const COMMANDS=[
   ["start","Главное меню"],["catalog","Каталог с фото"],["cart","Корзина"],["orders","Мои заказы"],
   ["custom","Заказать пошив"],["reviews","Отзывы покупателей"],["help","Что умеет бот"],["privacy","Данные и условия"],["cancel","Отменить ввод"]
 ];
-const HELP="Что можно сделать:\n\n/catalog — посмотреть вещи с фото и выбрать размер\n/cart — корзина и оформление заказа\n/custom — заказать пошив по своей идее\n/orders — ваши заказы\n/reviews — отзывы покупателей\n/privacy — данные и условия\n/cancel — отменить ввод\n\nОплату и встречу у метро Беляево вы согласуете с менеджером в Telegram: @onlyrazor.";
+const HELP="Что можно сделать:\n\n/catalog — посмотреть вещи с фото и выбрать размер\n/cart — корзина и оформление заказа\n/custom — заказать пошив по своей идее\n/orders — ваши заказы\n/reviews — отзывы покупателей\n/privacy — данные и условия\n/cancel — отменить ввод\n\nОплату и встречу у метро Беляево вы согласуете с менеджером в Telegram.";
 const MENU={"🛍 Каталог":"catalog","🧺 Корзина":"cart","✂️ Пошив":"custom","📦 Мои заказы":"orders","⭐ Отзывы":"reviews","💬 Менеджер":"manager","❓ Помощь":"help"};
 const MENU_KEYBOARD={keyboard:[["🛍 Каталог","🧺 Корзина"],["✂️ Пошив","📦 Мои заказы"],["⭐ Отзывы","💬 Менеджер"],["❓ Помощь"]].map(row=>row.map(text=>({text}))),
   resize_keyboard:true,is_persistent:true,input_field_placeholder:"Выберите раздел внизу"};
@@ -143,7 +144,7 @@ export function makeHandler(env) {
   async function allMine(id,u){
     const c=await customer(u);
     const orders=await rows(db,"SELECT id,kind,status,total_cents FROM orders WHERE customer_id=? ORDER BY id DESC LIMIT 20",c.id);
-    await send(id,orders.length?"Ваши заказы:\n"+orders.map(o=>"№"+o.id+" · "+o.kind+" · "+ru[o.status]+" · "+(o.total_cents?rub(o.total_cents):"цена согласуется")).join("\n"):"Заказов ещё нет.");
+    await send(id,orders.length?"Ваши заказы:\n"+orders.map(o=>"№"+o.id+" · "+(kindRu[o.kind]||o.kind)+" · "+ru[o.status]+" · "+(o.total_cents?rub(o.total_cents):"цена согласуется")).join("\n"):"Заказов ещё нет.");
   }
   async function checkout(id,u,data,addr) {
     const c=await customer(u);
@@ -310,12 +311,12 @@ export function makeHandler(env) {
       const filter=p[1],valid=!filter||statuses.includes(filter);
       if(!valid)return send(id,"Неизвестный статус.");
       const orders=filter?await rows(db,"SELECT id,kind,status,total_cents FROM orders WHERE status=? ORDER BY id DESC LIMIT 30",filter):await rows(db,"SELECT id,kind,status,total_cents FROM orders ORDER BY id DESC LIMIT 30");
-      return send(id,orders.length?"Заказы:\n"+orders.map(o=>"№"+o.id+" "+ru[o.status]+" "+o.kind+" "+rub(o.total_cents)+" · /order "+o.id).join("\n"):"Заказов нет.");
+      return send(id,orders.length?"Заказы:\n"+orders.map(o=>"№"+o.id+" "+ru[o.status]+" "+(kindRu[o.kind]||o.kind)+" "+rub(o.total_cents)+" · /order "+o.id).join("\n"):"Заказов нет.");
     }
     if(cmd==="/order"){
       const oid=safeInt(p[1]);if(!oid)return send(id,"Пример: /order 1");
       const o=await first(db,"SELECT o.*,c.telegram_id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?",oid);
-      return send(id,o?"№"+o.id+" "+ru[o.status]+" "+o.kind+"\nЦена: "+rub(o.total_cents)+"\nКонтакт: "+o.contact_name+" "+o.contact_phone+"\nДоставка: "+o.delivery_address+"\n"+(o.kind==="custom"?"Пошив: "+o.custom_details+"\nМерки: "+o.custom_measurements:""):"Заказ не найден.");
+      return send(id,o?"№"+o.id+" "+ru[o.status]+" "+(kindRu[o.kind]||o.kind)+"\nЦена: "+rub(o.total_cents)+"\nКонтакт: "+o.contact_name+" "+o.contact_phone+"\nДоставка: "+o.delivery_address+"\n"+(o.kind==="custom"?"Пошив: "+o.custom_details+"\nМерки: "+o.custom_measurements:""):"Заказ не найден.");
     }
     if(cmd==="/status"){
       const oid=safeInt(p[1]);const status=p[2];
@@ -505,7 +506,11 @@ export function makeHandler(env) {
       if(pressed==="custom")return startCustom(id);
       if(pressed==="orders")return allMine(id,u);
       if(pressed==="reviews")return reviewsMessage(id);
-      if(pressed==="manager")return send(id,"Вопрос по вещи, размеру или встрече? Напишите менеджеру:",{inline_keyboard:[[{text:"Написать менеджеру",url:"https://t.me/"+String(env.MANAGER_USERNAME||"onlyrazor").replace(/^@/,"")}]]});
+      if(pressed==="manager"){
+        const mgr=String(env.MANAGER_USERNAME||"").trim().replace(/^@/,"");
+        return mgr?send(id,"Вопрос по вещи, размеру или встрече? Напишите менеджеру:",{inline_keyboard:[[{text:"Написать менеджеру",url:"https://t.me/"+mgr}]]})
+          :send(id,"Контакт менеджера настраивается через MANAGER_USERNAME (в демо-режиме заказы не принимаются).");
+      }
       return send(id,HELP);
     }
     const cmd=txt.split(/\s+/)[0].split("@")[0].toLowerCase();
@@ -522,7 +527,6 @@ export function makeHandler(env) {
     if(cmd==="/help")return send(id,HELP);
     if(cmd==="/catalog"){await delSession(id);return catalogue(id)}
     if(cmd==="/cart"){await delSession(id);return cart(id,u)}
-    if(cmd==="/orders"){await delSession(id);return allMine(id,u)}
     if(cmd==="/custom")return startCustom(id);
     if(cmd==="/setup"){
       if(!admins.has(id))return send(id,"Доступ запрещён.");
@@ -551,8 +555,11 @@ export function makeHandler(env) {
       ]);
       return send(id,"Контакты, мерки и связь закрытых заказов с вашим Telegram ID удалены. Учётные записи операций сохраняются без ваших контактных данных.");
     }
-    if(cmd.startsWith("/")&&["/admin","/orders","/order","/status","/quote","/payment","/report","/stats"].includes(cmd))
-      return admins.has(u.id)?adminCommand(id,u,txt):send(id,"Доступ запрещён.");
+    if(cmd.startsWith("/")&&["/admin","/orders","/order","/status","/return","/quote","/payment","/report","/stats"].includes(cmd)){
+      if(admins.has(u.id))return adminCommand(id,u,txt);
+      if(cmd==="/orders"){await delSession(id);return allMine(id,u)}
+      return send(id,"Доступ запрещён.");
+    }
     if(await flowMessage(id,u,txt))return;
     return send(id,"Не понял сообщение. Все команды: /help");
   }
@@ -644,8 +651,8 @@ export default {
         const clientStatus=e?.name==="RequestBodyError"&&[400,413].includes(e.status)
           ?e.status:e instanceof SyntaxError?400:0;
         if(!clientStatus)console.error("Mini App API request failed:",e?.name||"Unknown");
-        return Response.json({ok:false,error:clientStatus===413?"Request body too large":
-          clientStatus===400?"Invalid JSON":"Server error"},
+        return Response.json({ok:false,error:clientStatus===413?"Слишком большой объём запроса":
+          clientStatus===400?"Некорректный формат данных JSON":"Внутренняя ошибка сервера"},
           {status:clientStatus||500,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
       }
     }

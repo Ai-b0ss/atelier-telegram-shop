@@ -27,4 +27,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Live Cloudflare HTTP and privacy checks (GET only)
+        env:
+          ATELIER_DEMO_URL: ${{ vars.ATELIER_DEMO_URL }}
         run: python scripts/check_cloud_demo.py

@@ -25,7 +25,7 @@ const money=v=>{
   const [a,b=""]=s.split("."); return Number(a)*100+Number((b+"00").slice(0,2));
 };
 const textLimit=(s,n)=>String(s||"").trim().slice(0,n);
-const SHOP="https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev";
+const SHOP="https://atelier-demo.example.workers.dev";
 const PICKUP_ASK="Когда удобно забрать вещь у метро Беляево? Напишите дату и время, например: 18 ноября, 15:00.";
 const COMMANDS=[
   ["start","Главное меню"],["catalog","Каталог с фото"],["cart","Корзина"],["orders","Мои заказы"],

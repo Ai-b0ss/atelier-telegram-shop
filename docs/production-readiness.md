@@ -12,7 +12,7 @@
 
 Обновлено 1 ноября 2026. Разрабатываемый магазин:
 [@atelier_customwear_2611_bot](https://t.me/atelier_customwear_2611_bot).
-Сайт: https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/app
+Сайт: https://atelier-demo.example.workers.dev/app
 
 ## Выполнено и проверено
 

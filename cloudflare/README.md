@@ -1,7 +1,7 @@
 # Cloudflare Workers + D1: действующий бесплатный демо-хостинг
 
-**Worker:** https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/health
-**Mini App Demo:** https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/app
+**Worker:** https://atelier-demo.example.workers.dev/health
+**Mini App Demo:** https://atelier-demo.example.workers.dev/app
 
 ## Состояние — 1 ноября 2026
 

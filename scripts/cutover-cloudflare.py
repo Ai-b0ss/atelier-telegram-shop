@@ -19,7 +19,7 @@ from aiogram import Bot
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from atelier.config import load_local_env
-WORKER_URL = "https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev"
+WORKER_URL = "https://atelier-demo.example.workers.dev"
 TASK_NAME = "AtelierTelegramDemo"
 
 

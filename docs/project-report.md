@@ -2,7 +2,7 @@
 
 **Состояние на 1 ноября 2026 года.** Учебный проект МИСИС. Действующий демонстрационный
 бот: https://t.me/atelier_customwear_2611_bot. Облачная витрина:
-https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/app.
+https://atelier-demo.example.workers.dev/app.
 Репозиторий: https://github.com/Ai-b0ss/atelier-telegram-shop.
 
 ## 1. Цель, предмет и ограничения

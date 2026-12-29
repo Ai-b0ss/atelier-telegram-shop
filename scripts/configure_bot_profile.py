@@ -25,7 +25,7 @@ async def main():
         ])
         await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
             text="Открыть ателье",web_app=WebAppInfo(
-                url="https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/app"
+                url="https://atelier-demo.example.workers.dev/app"
             )
         ))
         print("MINIAPP_MENU_BUTTON_CONFIGURED",True)

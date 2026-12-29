@@ -69,7 +69,7 @@ SQLite-снимки каждые 6 часов. Во время проверки 
 
 Текущий `@atelier_customwear_2611_bot` использует Cloudflare Worker + D1.
 Включён webhook на
-`https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/webhook`
+`https://atelier-demo.example.workers.dev/webhook`
 с отдельным секретным заголовком. Секреты подготовлены локально без копирования
 в чат и загружены в Cloudflare Workers Secrets через stdin Wrangler.
 

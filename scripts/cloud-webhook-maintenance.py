@@ -7,7 +7,7 @@ from aiogram import Bot
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from atelier.config import load_local_env
-WEBHOOK="https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/webhook"
+WEBHOOK="https://atelier-demo.example.workers.dev/webhook"
 EXPECTED_USERNAME="atelier_customwear_2611_bot"
 
 async def main(action):

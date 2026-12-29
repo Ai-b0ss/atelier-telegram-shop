@@ -16,7 +16,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-BASE = "https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev"
+BASE = "https://atelier-demo.example.workers.dev"
 MAX_BYTES = 256 * 1024
 
 

@@ -3,7 +3,7 @@
 
 **Telegram Mini App + облачная инфраструктура:** каталог, индивидуальные заявки на пошив, корзина, сметы, административная панель и восстановление данных. Развёртывание на Cloudflare Workers + D1.
 
-[**Посмотреть проект в портфолио**](https://i99er-igor-portfolio.static.hf.space/cases.html#atelier) · [**Живая демо-витрина**](https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/app) · [**Архитектура**](docs/data-model.md)
+[**Посмотреть проект в портфолио**](https://i99er-igor-portfolio.static.hf.space/cases.html#atelier) · [**Живая демо-витрина**](https://atelier-demo.example.workers.dev/app) · [**Архитектура**](docs/data-model.md)
 
 <p align="center">
   <img src="https://i99er-igor-portfolio.static.hf.space/assets/product-shots/atelier-shop.webp" width="230" alt="Каталог Telegram Mini App">
@@ -42,7 +42,7 @@ notification_outbox атомарно, а затем доставляются с 
 
 ## Текущая облачная демонстрация
 
-**[Открыть демо-витрину Mini App](https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/app)**. Публичный стенд развёрнут на отдельном Cloudflare Worker (`atelier-portfolio-demo`) + D1 с синтетическим каталогом в режиме `DEMO_MODE=1`, `STORE_READY=0`, `SALES_LOCKED=1`. Настоящих клиентов, платежей и реальных заказов нет; защищённые маршруты `/api/me`, `/api/cart` и `/api/admin/*` требуют криптографически подписанного Telegram WebApp `initData` и закрыты по умолчанию (HTTP 401). Для самостоятельного запуска со своим ботом достаточно задать секреты `BOT_TOKEN`, `ADMIN_IDS`, `WEBHOOK_SECRET` (и при желании `BOT_USERNAME` / `MANAGER_USERNAME`) через `wrangler secret bulk`.
+**[Открыть демо-витрину Mini App](https://atelier-demo.example.workers.dev/app)**. Публичный стенд развёрнут на отдельном Cloudflare Worker (`atelier-portfolio-demo`) + D1 с синтетическим каталогом в режиме `DEMO_MODE=1`, `STORE_READY=0`, `SALES_LOCKED=1`. Настоящих клиентов, платежей и реальных заказов нет; защищённые маршруты `/api/me`, `/api/cart` и `/api/admin/*` требуют криптографически подписанного Telegram WebApp `initData` и закрыты по умолчанию (HTTP 401). Для самостоятельного запуска со своим ботом достаточно задать секреты `BOT_TOKEN`, `ADMIN_IDS`, `WEBHOOK_SECRET` (и при желании `BOT_USERNAME` / `MANAGER_USERNAME`) через `wrangler secret bulk`.
 
 В первоначальном локальном прототипе цепочка «каталог → корзина → заказ → уведомление → отмена → восстановление остатка» проверялась на синтетических данных без реальных денег. В работающем облачном контуре подтверждены команды, XLSX, выбор товара и добавление в корзину; независимая многопользовательская покупка с отменой **ещё не подтверждена**. [Протокол с границами проверки](docs/redesign-qa-and-university-status.md).
 
@@ -72,14 +72,14 @@ notification_outbox атомарно, а затем доставляются с 
 
 ## Mini App и панель администратора
 
-- [Каталог и Mini App](https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/app):
+- [Каталог и Mini App](https://atelier-demo.example.workers.dev/app):
   коллекция, выбор варианта, корзина и тестовое оформление.
-- [Панель управления](https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/admin):
+- [Панель управления](https://atelier-demo.example.workers.dev/admin):
   заказы, товары/варианты/остатки, фотографии, индивидуальный пошив,
   отчётность, юридические настройки и условия доставки.
   **Вход только из Telegram** через подписанный Mini App initData,
   и только для Telegram-администратора.
-- [Условия демо и работа с данными](https://atelier-portfolio-demo.igorekglukhovskii43.workers.dev/privacy).
+- [Условия демо и работа с данными](https://atelier-demo.example.workers.dev/privacy).
 - Фотографии товара: в Telegram `/photo ID`, затем отправить фото.
   Референсы к индивидуальному пошиву: до четырёх фото непосредственно
   во время заполнения заявки в Telegram.
@@ -133,7 +133,7 @@ docker compose up -d --build
 
 ## Удобный запуск на Windows
 
-В локальной рабочей копии `C:\Users\user\Documents\atelier-telegram-shop` предусмотрены два PowerShell-скрипта:
+В локальной рабочей копии `<HOME>\Documents\atelier-telegram-shop` предусмотрены два PowerShell-скрипта:
 
 ```powershell
 # Один раз: ввод токена скрыт, пароль не появляется в истории команд.

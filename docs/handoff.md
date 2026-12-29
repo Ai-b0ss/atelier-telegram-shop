@@ -54,7 +54,7 @@ GitHub-публикация завершена. Далее выполнить р
 - [Бот](https://t.me/atelier_customwear_2611_bot) работает через
   Cloudflare Workers webhook, независимо от локального ПК.
 - Worker: `atelier-customwear-demo-2026`,
-  https://atelier-customwear-demo-2026.igorekglukhovskii43.workers.dev/health.
+  https://atelier-demo.example.workers.dev/health.
 - D1: `atelier-customwear-demo-2026`, каталог демонстрационный; Windows SQLite
   не переносилась, синхронизации нет.
 - Секреты `BOT_TOKEN`, `ADMIN_IDS`, `WEBHOOK_SECRET` переданы по HTTPS

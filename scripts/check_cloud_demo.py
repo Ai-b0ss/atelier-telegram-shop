@@ -7,20 +7,39 @@ Use with the existing demo deployment, not as proof of paid production readiness
 from __future__ import annotations
 
 from email.parser import BytesHeaderParser
-import subprocess
-import tempfile
-from pathlib import Path
 import json
+import os
+from pathlib import Path
+import re
+import subprocess
 import sys
+import tempfile
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-BASE = "https://atelier-demo.example.workers.dev"
+BASE = os.environ.get("ATELIER_DEMO_URL", "").strip()
 MAX_BYTES = 256 * 1024
+_HOST_RE = re.compile(r"^[A-Za-z0-9.-]+$")
 
 
-def _curl_get(path: str):
+def _validated_base() -> str:
+    raw = BASE.strip().rstrip("/")
+    if not raw:
+        print("LIVE READ-ONLY SMOKE: SKIPPED (ATELIER_DEMO_URL is not set)")
+        sys.exit(0)
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if host == "example.workers.dev" or host.endswith(".example.workers.dev") or "example.workers.dev" in raw.lower():
+        print(f"LIVE READ-ONLY SMOKE: SKIPPED (placeholder ATELIER_DEMO_URL host: {host or raw})")
+        sys.exit(0)
+    if parsed.scheme != "https" or not host or not _HOST_RE.fullmatch(host) or parsed.path or parsed.query or parsed.fragment:
+        raise ValueError("ATELIER_DEMO_URL must be an https:// origin without path or query")
+    return f"https://{parsed.netloc}"
+
+
+def _curl_get(base: str, path: str):
     """Use Windows Schannel (OS trust store) instead of Python's mismatched CA chain.
 
     No --insecure option. Never sends authentication, orders, or personal data.
@@ -32,7 +51,7 @@ def _curl_get(path: str):
             "curl.exe", "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https",
             "--max-time", "12", "--max-filesize", str(MAX_BYTES + 1),
             "--dump-header", str(header_file), "--output", str(body_file),
-            "--write-out", "%{http_code}", BASE + path,
+            "--write-out", "%{http_code}", "--", base + path,
         ]
         try:
             result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=False)
@@ -53,13 +72,14 @@ def _curl_get(path: str):
         return status, headers, data
 
 
-def get(path: str, attempts: int = 3):
+def get(path: str, attempts: int = 3, base: str | None = None):
     if not path.startswith("/") or path.startswith("//"):
         raise ValueError("Unsafe request path")
+    resolved_base = base if base is not None else _validated_base()
     if sys.platform == "win32":
-        return _curl_get(path)
+        return _curl_get(resolved_base, path)
     for attempt in range(attempts):
-        req = Request(BASE + path, headers={"User-Agent": "AtelierReadOnlyHealthCheck/1.0"})
+        req = Request(resolved_base + path, headers={"User-Agent": "AtelierReadOnlyHealthCheck/1.0"})
         try:
             with urlopen(req, timeout=12) as response:
                 data = response.read(MAX_BYTES + 1)
@@ -76,21 +96,22 @@ def get(path: str, attempts: int = 3):
     raise AssertionError("Unreachable")
 
 
-def json_get(path):
-    status, headers, body = get(path)
+def json_get(path: str, base: str | None = None):
+    status, headers, body = get(path, base=base)
     assert status == 200, f"{path}: HTTP {status}"
     assert headers.get_content_type() == "application/json", f"{path}: not JSON"
     return json.loads(body)
 
 
 def run():
-    health = json_get("/health")
+    base = _validated_base()
+    health = json_get("/health", base=base)
     assert health == {
         "ok": True, "bot": "atelier", "mode": "demo", "database": True
     }, "Unexpected health/mode/database state"
     print("Health: HTTP 200, database=true, demo mode preserved")
 
-    catalog = json_get("/api/catalog")
+    catalog = json_get("/api/catalog", base=base)
     assert catalog.get("ok") is True and catalog.get("demo") is True, "Catalogue demo guard changed"
     products = catalog.get("products")
     variants = catalog.get("variants")
@@ -105,20 +126,20 @@ def run():
                and v.get("product_id") in product_ids for v in variants), "Broken stock/prices"
     print(f"Catalogue: HTTP 200, {len(products)} products, {len(variants)} variants")
 
-    status, headers, body = get("/app")
+    status, headers, body = get("/app", base=base)
     assert status == 200 and headers.get_content_type() == "text/html", "Mini App unavailable"
     assert b"/app.js" in body and b"/style.css" in body, "Missing Mini App scripts/styles"
     csp = headers.get("Content-Security-Policy", "")
     assert "frame-ancestors 'none'" in csp, "CSP was weakened"
     print("Mini App: HTTP 200, expected assets and CSP")
 
-    status, headers, body = get("/privacy")
+    status, headers, body = get("/privacy", base=base)
     assert status == 200, f"/privacy: HTTP {status}"
     print("Privacy information: HTTP 200")
 
     # GET only. Do not send a Telegram token, submit any order or reveal admin data.
     for path in ("/api/me", "/api/cart", "/api/admin/dashboard"):
-        status, _, _ = get(path)
+        status, _, _ = get(path, base=base)
         assert status in (401, 403), f"{path}: unexpected anonymous HTTP {status}"
     print("Unsigned personal/admin API: 3/3 denied")
     print("LIVE READ-ONLY SMOKE: PASSED")
